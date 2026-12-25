@@ -11,6 +11,7 @@ frontend:
   phases:
     build:
       commands:
+        - 'test -f amplify_outputs.json || (echo "ERROR: amplify_outputs.json missing. Backend deployment did not generate outputs." && exit 1)'
         - npm run build
   artifacts:
     baseDirectory: dist

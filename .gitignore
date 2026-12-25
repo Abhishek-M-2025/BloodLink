@@ -1,5 +1,6 @@
-# Dependencies
+# Dependencies & local npm cache
 node_modules/
+.npm/
 
 # Build output
 dist/
