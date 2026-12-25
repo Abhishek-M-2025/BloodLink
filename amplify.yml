@@ -1,10 +1,12 @@
 version: 1
+
 backend:
   phases:
     build:
       commands:
         - npm ci --cache .npm --prefer-offline
         - npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID
+
 frontend:
   phases:
     build:
@@ -14,7 +16,8 @@ frontend:
     baseDirectory: dist
     files:
       - '**/*'
-  cache:
-    paths:
-      - .npm/**/*
-      - node_modules/**/*
+
+cache:
+  paths:
+    - .npm/**/*
+    - node_modules/**/*
