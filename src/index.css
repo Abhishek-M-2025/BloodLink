@@ -1,0 +1,135 @@
+@import 'leaflet/dist/leaflet.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    color: #14243A;
+    background-color: #F8F5F3;
+  }
+
+  body {
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .container-app {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .btn-primary {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-crimson px-5 py-3 text-sm font-semibold text-white shadow-crimson transition-all duration-200 hover:bg-crimson-light hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0;
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-navy/15 bg-white px-5 py-3 text-sm font-semibold text-navy shadow-soft transition-all duration-200 hover:border-crimson/35 hover:bg-rosewash/60 hover:text-crimson hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-navy {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-navy px-5 py-3 text-sm font-semibold text-white shadow-soft transition-all duration-200 hover:bg-navy-deep hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-ghost-light {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/35 bg-white/15 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-200 hover:border-white/60 hover:bg-white/25 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-crimson;
+  }
+
+  .input-field {
+    @apply min-h-[44px] w-full rounded-xl border border-slate-300/80 bg-white px-4 py-2.5 text-sm text-navy placeholder:text-slate-400 transition-colors duration-150 focus:border-crimson focus:outline-none focus:ring-4 focus:ring-crimson/10 disabled:bg-surface-muted disabled:text-slate-500;
+  }
+
+  .label-field {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-navy-muted;
+  }
+
+  .card-surface {
+    @apply rounded-2xl border border-slate-200/85 bg-white shadow-soft;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full border border-crimson/20 bg-rosewash px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-crimson;
+  }
+
+  .eyebrow-dark {
+    @apply inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-sm;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Rich Crimson Velvet Curtains (#8E0D20 -> #B5122A) */
+.curtain-left {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.2) 0px,
+      rgba(0, 0, 0, 0.03) 18px,
+      rgba(255, 255, 255, 0.06) 36px,
+      rgba(0, 0, 0, 0.22) 56px
+    ),
+    linear-gradient(135deg, #620816 0%, #8e0d20 46%, #b5122a 88%, #7d0a1c 100%);
+  box-shadow: inset -28px 0 48px rgba(0, 0, 0, 0.45);
+}
+
+.curtain-right {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.22) 0px,
+      rgba(255, 255, 255, 0.06) 20px,
+      rgba(0, 0, 0, 0.03) 38px,
+      rgba(0, 0, 0, 0.2) 56px
+    ),
+    linear-gradient(225deg, #620816 0%, #8e0d20 46%, #b5122a 88%, #7d0a1c 100%);
+  box-shadow: inset 28px 0 48px rgba(0, 0, 0, 0.45);
+}
+
+.bg-grid-light {
+  background-image: radial-gradient(rgba(181, 18, 42, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.bg-grid-crimson {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Editorial arch frame for hero portrait */
+.hero-arch {
+  border-top-left-radius: 9999px;
+  border-top-right-radius: 9999px;
+  border-bottom-left-radius: 1.75rem;
+  border-bottom-right-radius: 1.75rem;
+}
+
+/* Ensure Leaflet map layers sit cleanly below sticky navbar and modals */
+.leaflet-container {
+  z-index: 1;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 0.9rem;
+  box-shadow: 0 12px 30px -10px rgba(20, 36, 58, 0.25);
+}
