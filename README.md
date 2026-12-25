@@ -290,7 +290,7 @@ For urgent or life-threatening emergencies, contact hospitals, emergency service
 
 ## 👨‍💻 Developed By
 
-**Abhishek **
+** Abhishek **
 
 
 💡 Passionate about building meaningful technology solutions that solve real-world problems.
