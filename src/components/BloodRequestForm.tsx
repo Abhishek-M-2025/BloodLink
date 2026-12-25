@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { CheckCircle2, Copy, HeartPulse, Lock, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Copy, HardDrive, HeartPulse, ShieldCheck } from 'lucide-react';
 import { createBloodRequest } from '../services/bloodlinkService';
 import type {
   BloodRequestInput,
@@ -14,7 +14,6 @@ import { BloodGroupSelector } from './BloodGroupSelector';
 
 interface BloodRequestFormProps {
   onSuccess?: (result: BloodRequestSubmissionResult) => void;
-  isBackendConfigured: boolean;
 }
 
 const createInitialState = (): BloodRequestInput => ({
@@ -30,7 +29,7 @@ const createInitialState = (): BloodRequestInput => ({
   notes: '',
 });
 
-export function BloodRequestForm({ onSuccess, isBackendConfigured }: BloodRequestFormProps) {
+export function BloodRequestForm({ onSuccess }: BloodRequestFormProps) {
   const [form, setForm] = useState<BloodRequestInput>(createInitialState);
   const [errors, setErrors] = useState<ValidationErrors<keyof BloodRequestInput>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -51,7 +50,7 @@ export function BloodRequestForm({ onSuccess, isBackendConfigured }: BloodReques
     setSubmitting(false);
 
     if (result.error || !result.data) {
-      setServerError(result.error ?? 'Failed to submit emergency blood request.');
+      setServerError(result.error ?? 'Failed to save blood request.');
       return;
     }
 
@@ -76,10 +75,11 @@ export function BloodRequestForm({ onSuccess, isBackendConfigured }: BloodReques
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
           <CheckCircle2 className="h-7 w-7" />
         </div>
-        <h3 className="mt-4 text-2xl font-extrabold text-navy">Emergency Request Submitted</h3>
+        <h3 className="mt-4 text-2xl font-extrabold text-navy">Request Saved Locally!</h3>
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-navy-muted">
-          Save this tracking code to follow request status in the Request Tracker. Status updates
-          are restricted to authorized backend administrators to prevent tampering.
+          Your request is stored in this browser&apos;s{' '}
+          <code className="font-mono text-xs">localStorage</code> and immediately visible in the
+          Request Board, Tracker, Maps, and Charts.
         </p>
 
         <div className="mx-auto mt-5 flex max-w-sm items-center justify-between rounded-2xl border border-crimson/25 bg-rosewash px-5 py-4">
@@ -121,23 +121,14 @@ export function BloodRequestForm({ onSuccess, isBackendConfigured }: BloodReques
         <div>
           <h2 className="text-xl font-extrabold text-navy">Submit Emergency Blood Request</h2>
           <p className="mt-1 text-sm text-navy-muted">
-            Publish a blood request directly through AWS Amplify Gen 2 Data API.
+            Demo Mode Active — Requests are saved locally in this browser.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-rosewash px-3 py-1 text-[11px] font-semibold text-crimson sm:self-auto">
-          <Lock className="h-3.5 w-3.5" />
-          Contact Kept Private
+        <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-iceblue px-3 py-1 text-[11px] font-semibold text-navy sm:self-auto">
+          <HardDrive className="h-3.5 w-3.5 text-crimson" />
+          localStorage Demo
         </span>
       </div>
-
-      {!isBackendConfigured && (
-        <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-950">
-          <strong className="font-semibold">Backend not connected:</strong> Form validation is
-          active, and live saving to Amazon DynamoDB will activate once{' '}
-          <code className="rounded bg-amber-100 px-1 py-0.5 font-mono">amplify_outputs.json</code>{' '}
-          is generated via AWS Amplify Gen 2 deployment.
-        </div>
-      )}
 
       {serverError && (
         <div
@@ -173,7 +164,7 @@ export function BloodRequestForm({ onSuccess, isBackendConfigured }: BloodReques
                 setForm((prev) => ({ ...prev, requesterName: e.target.value }));
                 setErrors((prev) => ({ ...prev, requesterName: undefined }));
               }}
-              placeholder="Patient attendant or coordinator name"
+              placeholder="Fictional requester name"
               className="input-field"
             />
             {errors.requesterName && (
@@ -185,7 +176,7 @@ export function BloodRequestForm({ onSuccess, isBackendConfigured }: BloodReques
 
           <div>
             <label htmlFor="req-hospital" className="label-field">
-              Hospital / Licensed Blood Bank *
+              Hospital / Blood Bank *
             </label>
             <input
               id="req-hospital"
@@ -195,7 +186,7 @@ export function BloodRequestForm({ onSuccess, isBackendConfigured }: BloodReques
                 setForm((prev) => ({ ...prev, hospitalName: e.target.value }));
                 setErrors((prev) => ({ ...prev, hospitalName: undefined }));
               }}
-              placeholder="Enter hospital or blood bank name"
+              placeholder="e.g. Sample Medical Centre"
               className="input-field"
             />
             {errors.hospitalName && (
@@ -324,7 +315,7 @@ export function BloodRequestForm({ onSuccess, isBackendConfigured }: BloodReques
 
         <div>
           <label htmlFor="req-contact" className="label-field">
-            Contact Info * (Stored Privately)
+            Demo Contact Info *
           </label>
           <input
             id="req-contact"
@@ -334,11 +325,11 @@ export function BloodRequestForm({ onSuccess, isBackendConfigured }: BloodReques
               setForm((prev) => ({ ...prev, contactInfo: e.target.value }));
               setErrors((prev) => ({ ...prev, contactInfo: undefined }));
             }}
-            placeholder="Phone number or email"
+            placeholder="+91 90000 00299 or demo@example.invalid"
             className="input-field"
           />
           <p className="mt-1 text-[11px] text-slate-500">
-            Written to a write-only private DynamoDB table; never exposed in public request queries.
+            Stored locally in this browser only — please enter fictional contact details.
           </p>
           {errors.contactInfo && (
             <p role="alert" className="mt-1 text-xs font-medium text-crimson">
@@ -349,7 +340,7 @@ export function BloodRequestForm({ onSuccess, isBackendConfigured }: BloodReques
 
         <div>
           <label htmlFor="req-notes" className="label-field">
-            Additional Coordination Notes (Optional)
+            Notes (Optional)
           </label>
           <textarea
             id="req-notes"
@@ -357,7 +348,7 @@ export function BloodRequestForm({ onSuccess, isBackendConfigured }: BloodReques
             maxLength={400}
             value={form.notes}
             onChange={(e) => setForm((prev) => ({ ...prev, notes: e.target.value }))}
-            placeholder="Non-sensitive info such as blood bank visiting hours. Do not enter private phone numbers here."
+            placeholder="Optional demo note"
             className="input-field resize-none"
           />
           {errors.notes && (
@@ -370,8 +361,8 @@ export function BloodRequestForm({ onSuccess, isBackendConfigured }: BloodReques
         <div className="flex items-start gap-2.5 rounded-xl bg-cream p-3.5 text-xs leading-relaxed text-navy-muted">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-crimson" />
           <span>
-            For urgent medical emergencies, contact hospitals, emergency services, and licensed
-            blood banks directly. Public visitors cannot edit or delete submitted requests.
+            For real medical emergencies, always contact hospitals, emergency services, and
+            licensed blood banks directly.
           </span>
         </div>
 
@@ -381,7 +372,7 @@ export function BloodRequestForm({ onSuccess, isBackendConfigured }: BloodReques
           className="btn-primary w-full py-3.5 text-[15px]"
         >
           <HeartPulse className="h-4 w-4" />
-          <span>{submitting ? 'Submitting Request…' : 'Publish Emergency Request'}</span>
+          <span>{submitting ? 'Saving Locally…' : 'Submit Demo Request'}</span>
         </button>
       </div>
     </form>

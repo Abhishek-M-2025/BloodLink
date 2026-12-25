@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
-import { Check, Clock, Lock, RefreshCw, Route, Search } from 'lucide-react';
+import { Check, Clock, RefreshCw, Route, Search, XCircle } from 'lucide-react';
 import { getRequestByTrackingCode } from '../services/bloodlinkService';
 import type {
   BloodRequestRecord,
@@ -17,13 +17,15 @@ import { EmptyState } from './EmptyState';
 
 interface RequestTrackerProps {
   initialCode?: string;
-  onViewStatusPolicy?: (request: BloodRequestRecord) => void;
+  onUpdateStatus?: (request: BloodRequestRecord) => void;
   embedded?: boolean;
 }
 
+const SAMPLE_CODES = ['BL-2026-M8R4K', 'BL-2026-N2K7Q', 'BL-2026-G4H2L', 'BL-2026-D8N5Z'];
+
 export function RequestTracker({
   initialCode = '',
-  onViewStatusPolicy,
+  onUpdateStatus,
   embedded = false,
 }: RequestTrackerProps) {
   const [codeInput, setCodeInput] = useState(initialCode);
@@ -38,7 +40,7 @@ export function RequestTracker({
   async function lookup(code: string) {
     const cleaned = code.trim().toUpperCase();
     if (!cleaned) {
-      setError('Enter a tracking code (for example: BL-2026-XXXXX).');
+      setError('Enter a tracking code (for example: BL-2026-M8R4K).');
       return;
     }
 
@@ -58,12 +60,20 @@ export function RequestTracker({
     setTracked(res.data);
   }
 
+  useEffect(() => {
+    if (initialCode) {
+      setCodeInput(initialCode);
+      void lookup(initialCode);
+    }
+  }, [initialCode]);
+
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     void lookup(codeInput);
   }
 
   const currentStepIndex = tracked ? REQUEST_STATUS_META[tracked.request.status].stepIndex : -1;
+  const isCancelled = tracked?.request.status === 'CANCELLED';
 
   const content = (
     <div className="card-surface p-6 sm:p-8">
@@ -74,20 +84,36 @@ export function RequestTracker({
             <span>Emergency Request Tracker</span>
           </span>
           <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
-            Follow live coordination progress
+            Track request progress locally
           </h2>
           <p className="mt-1.5 max-w-xl text-sm text-navy-muted">
-            Enter a BloodLink tracking code to view real status milestones from Amazon DynamoDB:
-            Pending → Donor Found → Appointment Scheduled → Completed.
+            Enter a tracking code to inspect status milestones stored in browser localStorage:
+            Pending, Accepted, Fulfilled, or Cancelled.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-cream px-3 py-1.5 text-[11px] font-semibold text-navy-muted sm:self-auto">
-          <Lock className="h-3.5 w-3.5 text-crimson" />
-          Status updates protected by backend auth
-        </span>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-3 sm:flex-row">
+      {/* Quick Sample Tracking Codes for Demo */}
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-navy-muted">
+          Try sample code:
+        </span>
+        {SAMPLE_CODES.map((code) => (
+          <button
+            key={code}
+            type="button"
+            onClick={() => {
+              setCodeInput(code);
+              void lookup(code);
+            }}
+            className="rounded-lg border border-iceblue-border bg-iceblue-soft px-2.5 py-1 font-mono text-[11px] font-bold text-navy transition hover:border-crimson/35 hover:bg-rosewash hover:text-crimson"
+          >
+            {code}
+          </button>
+        ))}
+      </div>
+
+      <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
@@ -95,7 +121,7 @@ export function RequestTracker({
             aria-label="Request tracking code"
             value={codeInput}
             onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
-            placeholder="Enter tracking code (e.g. BL-2026-XXXXX)"
+            placeholder="Enter tracking code (e.g. BL-2026-M8R4K)"
             className="input-field pl-10 font-mono uppercase tracking-wider"
           />
         </div>
@@ -138,6 +164,13 @@ export function RequestTracker({
                   >
                     {URGENCY_META[tracked.request.urgency].label}
                   </span>
+                  <span
+                    className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
+                      REQUEST_STATUS_META[tracked.request.status].badgeClass
+                    }`}
+                  >
+                    {REQUEST_STATUS_META[tracked.request.status].label}
+                  </span>
                 </div>
                 <h3 className="mt-1 text-lg font-bold text-navy">
                   {tracked.request.hospitalName}
@@ -154,61 +187,71 @@ export function RequestTracker({
               </div>
             </div>
 
-            {onViewStatusPolicy && (
+            {onUpdateStatus && (
               <button
                 type="button"
-                onClick={() => onViewStatusPolicy(tracked.request)}
+                onClick={() => onUpdateStatus(tracked.request)}
                 className="btn-secondary self-start px-4 py-2 text-xs sm:self-auto"
               >
-                <Lock className="h-3.5 w-3.5" />
-                <span>Status Policy</span>
+                <RefreshCw className="h-3.5 w-3.5" />
+                <span>Update Status</span>
               </button>
             )}
           </div>
 
-          {/* 4-Stage Timeline */}
-          <ol className="grid gap-4 md:grid-cols-4">
-            {REQUEST_STATUS_STEPS.map((step, index) => {
-              const isCompleted = index < currentStepIndex;
-              const isCurrent = index === currentStepIndex;
-              return (
-                <li
-                  key={step.status}
-                  className={`relative rounded-2xl border p-4 transition ${
-                    isCurrent
-                      ? 'border-crimson/35 bg-rosewash/70 shadow-soft'
-                      : isCompleted
-                        ? 'border-emerald-200 bg-emerald-50/60'
-                        : 'border-slate-200 bg-white'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
-                        isCompleted
-                          ? 'bg-emerald-600 text-white'
-                          : isCurrent
-                            ? 'bg-crimson text-white shadow-crimson'
-                            : 'bg-surface-muted text-slate-500'
-                      }`}
-                    >
-                      {isCompleted ? <Check className="h-4 w-4" /> : index + 1}
-                    </span>
-                    <span className="text-xs font-bold text-navy">{step.label}</span>
-                  </div>
-                  <p className="mt-2.5 text-[11px] leading-relaxed text-navy-muted">
-                    {step.description}
-                  </p>
-                </li>
-              );
-            })}
-          </ol>
+          {isCancelled ? (
+            <div className="flex items-start gap-3 rounded-2xl border border-crimson/25 bg-rosewash p-4 text-sm text-crimson">
+              <XCircle className="mt-0.5 h-5 w-5 shrink-0" />
+              <div>
+                <p className="font-bold">Request Cancelled</p>
+                <p className="mt-0.5 text-xs text-navy">
+                  {tracked.request.statusNote ?? 'This demo request was cancelled.'}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <ol className="grid gap-4 md:grid-cols-3">
+              {REQUEST_STATUS_STEPS.filter((s) => s.status !== 'CANCELLED').map((step, index) => {
+                const isCompleted = index < currentStepIndex;
+                const isCurrent = index === currentStepIndex;
+                return (
+                  <li
+                    key={step.status}
+                    className={`relative rounded-2xl border p-4 transition ${
+                      isCurrent
+                        ? 'border-crimson/35 bg-rosewash/70 shadow-soft'
+                        : isCompleted
+                          ? 'border-emerald-200 bg-emerald-50/60'
+                          : 'border-slate-200 bg-white'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
+                          isCompleted
+                            ? 'bg-emerald-600 text-white'
+                            : isCurrent
+                              ? 'bg-crimson text-white shadow-crimson'
+                              : 'bg-surface-muted text-slate-500'
+                        }`}
+                      >
+                        {isCompleted ? <Check className="h-4 w-4" /> : index + 1}
+                      </span>
+                      <span className="text-xs font-bold text-navy">{step.label}</span>
+                    </div>
+                    <p className="mt-2.5 text-[11px] leading-relaxed text-navy-muted">
+                      {step.description}
+                    </p>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
 
-          {/* Timeline Events */}
           {tracked.events.length > 0 && (
             <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
               <h4 className="text-xs font-bold uppercase tracking-wider text-navy-muted">
-                Recorded Timeline Events
+                Timeline Events
               </h4>
               <ul className="mt-3 space-y-3">
                 {tracked.events.map((evt) => (
@@ -238,7 +281,7 @@ export function RequestTracker({
             <EmptyState
               compact
               title="No matching request found"
-              description="No record with that tracking code exists in Amazon DynamoDB."
+              description="Try one of the sample tracking codes above or submit a new emergency request."
             />
           ) : (
             <div className="grid gap-3 pt-1 sm:grid-cols-4">
@@ -248,7 +291,7 @@ export function RequestTracker({
                   className="rounded-xl border border-slate-200/80 bg-cream p-3.5"
                 >
                   <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-crimson">
-                    Stage {i + 1}
+                    Status {i + 1}
                   </span>
                   <p className="mt-1 text-xs font-bold text-navy">{step.label}</p>
                 </div>

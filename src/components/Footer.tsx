@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Lock, PhoneCall, Play, ShieldAlert } from 'lucide-react';
+import { HardDrive, PhoneCall, Play, ShieldAlert } from 'lucide-react';
 import { BloodLinkLogo } from './BloodLinkLogo';
 
 interface FooterProps {
@@ -14,18 +14,19 @@ export function Footer({ onReplayIntro }: FooterProps) {
           <div className="lg:col-span-2">
             <BloodLinkLogo variant="light" size="md" showTagline />
             <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-300">
-              BloodLink is a community blood donation and emergency request coordination platform
-              built with React, Vite, TypeScript, AWS Amplify Gen 2, and Amazon DynamoDB.
+              BloodLink is a hackathon-ready blood donation and emergency request coordination demo
+              built with React, Vite, TypeScript, Tailwind CSS, Framer Motion, Recharts, Leaflet,
+              and browser localStorage.
             </p>
             <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-200">
-              <Lock className="h-3.5 w-3.5 text-rose-300" />
-              <span>Private donor &amp; requester contact tables are write-only</span>
+              <HardDrive className="h-3.5 w-3.5 text-rose-300" />
+              <span>Demo Mode Active — Data is stored locally in this browser</span>
             </div>
           </div>
 
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-              About &amp; Contact
+              Platform
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-slate-200">
               <li>
@@ -35,7 +36,7 @@ export function Footer({ onReplayIntro }: FooterProps) {
               </li>
               <li>
                 <Link to="/about#privacy" className="transition hover:text-white">
-                  Privacy &amp; Security
+                  Demo Mode &amp; Safety
                 </Link>
               </li>
               <li>
@@ -53,7 +54,7 @@ export function Footer({ onReplayIntro }: FooterProps) {
 
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-              Resources &amp; AWS
+              Resources
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-slate-200">
               <li>
@@ -113,7 +114,7 @@ export function Footer({ onReplayIntro }: FooterProps) {
 
         <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-slate-400 sm:flex-row">
           <p>© {new Date().getFullYear()} BloodLink. Connecting Blood Donors. Saving Lives.</p>
-          <p>AWS Technology: AWS Amplify Gen 2 &amp; Amazon DynamoDB</p>
+          <p>Hosted on AWS Amplify Hosting · Local Browser Demo</p>
         </div>
       </div>
     </footer>

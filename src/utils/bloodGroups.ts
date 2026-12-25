@@ -108,7 +108,7 @@ export const URGENCY_META: Record<
   CRITICAL: {
     label: 'Critical',
     description: 'Immediate emergency requirement',
-    badgeClass: 'bg-crimson-soft text-crimson border-crimson/25',
+    badgeClass: 'bg-rosewash text-crimson border-crimson/25',
     dotClass: 'bg-crimson',
   },
 };
@@ -126,47 +126,51 @@ export const REQUEST_STATUS_STEPS: Array<{
     description: 'Request logged and awaiting a matching voluntary donor.',
   },
   {
-    status: 'DONOR_FOUND',
-    label: 'Donor Found',
-    shortLabel: 'Donor Found',
-    description: 'A potential donor match has been identified for coordination.',
+    status: 'ACCEPTED',
+    label: 'Accepted',
+    shortLabel: 'Accepted',
+    description: 'A potential donor accepted coordination through a licensed facility.',
   },
   {
-    status: 'APPOINTMENT_SCHEDULED',
-    label: 'Appointment Scheduled',
-    shortLabel: 'Scheduled',
-    description: 'Donation visit coordinated with a licensed blood bank or hospital.',
+    status: 'FULFILLED',
+    label: 'Fulfilled',
+    shortLabel: 'Fulfilled',
+    description: 'Donation completed and request fulfilled under medical supervision.',
   },
   {
-    status: 'COMPLETED',
-    label: 'Completed',
-    shortLabel: 'Completed',
-    description: 'Request fulfilled and closed after clinical handling.',
+    status: 'CANCELLED',
+    label: 'Cancelled',
+    shortLabel: 'Cancelled',
+    description: 'Request was closed or withdrawn by the coordinator.',
   },
 ];
 
 export const REQUEST_STATUS_META: Record<
   RequestStatus,
-  { label: string; badgeClass: string; stepIndex: number }
+  { label: string; badgeClass: string; color: string; stepIndex: number }
 > = {
   PENDING: {
     label: 'Pending',
     badgeClass: 'bg-slate-100 text-navy-muted border-slate-200',
+    color: '#64748B',
     stepIndex: 0,
   },
-  DONOR_FOUND: {
-    label: 'Donor Found',
-    badgeClass: 'bg-sky-50 text-sky-800 border-sky-200',
+  ACCEPTED: {
+    label: 'Accepted',
+    badgeClass: 'bg-iceblue text-iceblue-accent border-iceblue-border',
+    color: '#1D5E9C',
     stepIndex: 1,
   },
-  APPOINTMENT_SCHEDULED: {
-    label: 'Appointment Scheduled',
-    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+  FULFILLED: {
+    label: 'Fulfilled',
+    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    color: '#059669',
     stepIndex: 2,
   },
-  COMPLETED: {
-    label: 'Completed',
-    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    stepIndex: 3,
+  CANCELLED: {
+    label: 'Cancelled',
+    badgeClass: 'bg-rosewash text-crimson border-crimson/25',
+    color: '#B5122A',
+    stepIndex: -1,
   },
 };

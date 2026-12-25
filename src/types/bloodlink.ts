@@ -10,25 +10,29 @@ export type BloodGroupCode =
 
 export type RequestUrgency = 'STANDARD' | 'URGENT' | 'CRITICAL';
 
-export type RequestStatus =
-  | 'PENDING'
-  | 'DONOR_FOUND'
-  | 'APPOINTMENT_SCHEDULED'
-  | 'COMPLETED';
+export type RequestStatus = 'PENDING' | 'ACCEPTED' | 'FULFILLED' | 'CANCELLED';
 
 export interface DonorPublicRecord {
   id: string;
   displayName: string;
+  fullName?: string;
   bloodGroup: BloodGroupCode;
   city: string;
   cityNormalized: string;
   area: string;
   areaNormalized: string;
   isAvailable: boolean;
+  lastDonationDate?: string;
   lastDonationMonth?: string | null;
   eligibilityStatus: string;
   consentToReceiveRequests: boolean;
+  /** Stored only locally in Demo Mode for form/CRUD persistence; never exposed as real PII. */
+  demoContact?: {
+    mobileNumber: string;
+    email?: string;
+  };
   registeredAt: string;
+  isDemo?: boolean;
 }
 
 export interface DonorRegistrationInput {
@@ -47,6 +51,7 @@ export interface BloodRequestRecord {
   id: string;
   trackingCode: string;
   requesterDisplayName: string;
+  requesterFullName?: string;
   bloodGroup: BloodGroupCode;
   unitsRequired: number;
   city: string;
@@ -59,8 +64,11 @@ export interface BloodRequestRecord {
   status: RequestStatus;
   statusNote?: string | null;
   notes?: string | null;
+  /** Stored only locally in Demo Mode; fictional in seeded data. */
+  demoContactInfo?: string;
   createdAtIso: string;
   statusUpdatedAt: string;
+  isDemo?: boolean;
 }
 
 export interface BloodRequestInput {
@@ -107,7 +115,7 @@ export interface ImpactStatistics {
   availableDonors: number;
   activeRequests: number;
   totalRequests: number;
-  completedRequests: number;
+  fulfilledRequests: number;
   availableBloodGroups: number;
   citiesCovered: number;
 }
@@ -158,7 +166,6 @@ export interface LivePlatformSnapshot {
 export interface ServiceResult<T> {
   data: T | null;
   error: string | null;
-  isBackendConfigured: boolean;
 }
 
 export interface DonorMatchResult {
@@ -169,6 +176,13 @@ export interface DonorMatchResult {
 export interface BloodRequestSubmissionResult {
   request: BloodRequestRecord;
   trackingCode: string;
+}
+
+export interface BloodLinkStoreState {
+  version: number;
+  donors: DonorPublicRecord[];
+  requests: BloodRequestRecord[];
+  events: RequestStatusEventRecord[];
 }
 
 export type ValidationErrors<T extends string> = Partial<Record<T, string>>;

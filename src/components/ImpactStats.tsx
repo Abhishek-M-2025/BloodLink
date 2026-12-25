@@ -29,8 +29,8 @@ export function ImpactStats({ stats, loading, error, onRefresh }: ImpactStatsPro
       valueColor: 'text-navy',
     },
     {
-      label: 'Completed Fulfillments',
-      value: stats.completedRequests,
+      label: 'Fulfilled Requests',
+      value: stats.fulfilledRequests,
       sublabel: 'Closed via licensed blood banks',
       icon: CheckCircle2,
       iconBg: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',

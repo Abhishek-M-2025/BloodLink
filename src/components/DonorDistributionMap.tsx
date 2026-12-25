@@ -8,19 +8,11 @@ import { EmptyState } from './EmptyState';
 interface DonorDistributionMapProps {
   cityAggregates: CityDonorAggregate[];
   loading: boolean;
-  isBackendConfigured: boolean;
 }
 
-/**
- * MAP 1: Donor Distribution Map
- * - Plots strictly city-level aggregated counts from REAL DynamoDB donor records.
- * - Zero individual addresses, exact donor coordinates, phone numbers, or emails.
- * - Zero fabricated markers. Shows clean empty state when no records exist.
- */
 export function DonorDistributionMap({
   cityAggregates,
   loading,
-  isBackendConfigured,
 }: DonorDistributionMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const instanceRef = useRef<L.Map | null>(null);
@@ -156,11 +148,7 @@ export function DonorDistributionMap({
             compact
             icon={<Users className="h-5 w-5" />}
             title="No city-level donor data yet"
-            description={
-              isBackendConfigured
-                ? 'Registered donor counts will appear automatically at city level once voluntary donors sign up.'
-                : 'No fabricated markers are displayed. Deploy AWS Amplify Gen 2 & DynamoDB to visualize live city-level donor counts.'
-            }
+            description="Register a donor or click Reset Demo Data to plot city-level donor counts."
           />
         ) : (
           <div className="space-y-4">

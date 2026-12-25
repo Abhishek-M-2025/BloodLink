@@ -195,7 +195,7 @@ export function HeroSection() {
                     <p className="text-[10px] font-bold uppercase tracking-wider text-crimson">
                       City + Area Matching
                     </p>
-                    <p className="text-xs font-extrabold text-navy">Private Contact Storage</p>
+                    <p className="text-xs font-extrabold text-navy">Local Demo Storage</p>
                   </div>
                 </div>
               </motion.div>

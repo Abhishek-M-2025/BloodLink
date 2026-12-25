@@ -1,5 +1,5 @@
 /**
- * Normalize city or area strings for consistent City + Area matching in DynamoDB.
+ * Normalize city or area strings for consistent City + Area matching.
  */
 export function normalizeLocation(value: string): string {
   return value.trim().toLowerCase().replace(/\s+/g, ' ');

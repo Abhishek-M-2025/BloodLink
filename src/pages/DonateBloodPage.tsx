@@ -1,11 +1,10 @@
-import { CheckCircle2, HeartHandshake, Lock, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, HardDrive, HeartHandshake, ShieldAlert } from 'lucide-react';
+import { DemoModeBanner } from '../components/DemoModeBanner';
 import { DonorRegistrationForm } from '../components/DonorRegistrationForm';
-import { BackendStatusBanner } from '../components/EmptyState';
-import { isAmplifyConfigured } from '../config/amplify';
 
 export function DonateBloodPage() {
   return (
-    <div className="bg-surface-subtle py-10 sm:py-14">
+    <div className="bg-cream py-10 sm:py-14">
       <div className="container-app space-y-8">
         <div className="max-w-3xl">
           <span className="eyebrow">
@@ -17,45 +16,38 @@ export function DonateBloodPage() {
             <span className="font-serif font-medium italic text-crimson">Lifeline.</span>
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-navy-muted sm:text-base">
-            Register in under a minute with no account or login. Your public listing includes only
-            non-sensitive coordination details.
+            Add a demo donor profile directly to your browser&apos;s localStorage. Changes update
+            search results, charts, maps, and statistics instantly.
           </p>
         </div>
 
-        <BackendStatusBanner isConnected={isAmplifyConfigured} />
+        <DemoModeBanner />
 
         <div className="grid items-start gap-8 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <DonorRegistrationForm isBackendConfigured={isAmplifyConfigured} />
+            <DonorRegistrationForm />
           </div>
 
           <aside className="space-y-5 lg:col-span-4">
             <div className="card-surface p-6">
               <div className="flex items-center gap-2.5 text-navy">
-                <Lock className="h-5 w-5 text-crimson" />
-                <h2 className="text-base font-extrabold">Privacy-by-Separation</h2>
+                <HardDrive className="h-5 w-5 text-crimson" />
+                <h2 className="text-base font-extrabold">Local Demo Storage</h2>
               </div>
               <ul className="mt-4 space-y-3 text-xs leading-relaxed text-navy-muted">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                  <span>
-                    Your mobile number and email go into a{' '}
-                    <strong className="text-navy">write-only</strong> DynamoDB table
-                    (<code className="font-mono text-[11px]">DonorPrivateContact</code>).
-                  </span>
+                  <span>All data stays strictly inside this browser&apos;s localStorage.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  <span>Use fictional names and contact numbers when testing Demo Mode.</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
                   <span>
-                    Public API keys have <strong className="text-navy">zero read/list access</strong>{' '}
-                    to private contact records—enforced at the backend schema layer.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                  <span>
-                    Only your display initial, blood group, city, area, availability, and consent
-                    status appear in search results.
+                    Click <strong className="text-navy">Reset Demo Data</strong> anytime to restore
+                    the original 14 sample donors and 9 sample requests.
                   </span>
                 </li>
               </ul>

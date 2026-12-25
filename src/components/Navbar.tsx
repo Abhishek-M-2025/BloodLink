@@ -71,6 +71,10 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-iceblue-border bg-iceblue px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-navy">
+            <span className="h-1.5 w-1.5 rounded-full bg-crimson" />
+            Demo Mode
+          </span>
           <Link
             to="/blood-requests?action=new"
             className="btn-primary rounded-xl px-5 py-2.5 text-sm shadow-crimson ring-1 ring-crimson-light/30"

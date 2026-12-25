@@ -17,19 +17,9 @@ import { EmptyState } from './EmptyState';
 interface SmartSuggestionsProps {
   donors: DonorPublicRecord[];
   requests: BloodRequestRecord[];
-  isBackendConfigured: boolean;
 }
 
-/**
- * Rule-based Smart Suggestions / Recommended Matches (zero AI APIs, zero fake data).
- * Ranks strictly actual DynamoDB records by blood group, city, area, availability,
- * and informational donation interval. Always labelled as potential matches.
- */
-export function SmartSuggestions({
-  donors,
-  requests,
-  isBackendConfigured,
-}: SmartSuggestionsProps) {
+export function SmartSuggestions({ donors, requests }: SmartSuggestionsProps) {
   const [role, setRole] = useState<'requester' | 'donor'>('requester');
   const [bloodGroup, setBloodGroup] = useState<BloodGroupCode | ''>('');
   const [city, setCity] = useState('');
@@ -62,7 +52,7 @@ export function SmartSuggestions({
   const requestMatches = useMemo(() => {
     return requests
       .filter((r) => {
-        if (r.status === 'COMPLETED') return false;
+        if (r.status === 'FULFILLED' || r.status === 'CANCELLED') return false;
         if (bloodGroup && r.bloodGroup !== bloodGroup) return false;
         if (cityNorm && !r.cityNormalized.includes(cityNorm)) return false;
         return true;
@@ -94,8 +84,8 @@ export function SmartSuggestions({
               <span className="font-serif font-medium italic text-crimson">potential matches</span>
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-navy-muted sm:text-base">
-              Rule-based matching powered solely by real records from DynamoDB—filtering by blood
-              group, city, area, availability, and urgency.
+              Rule-based matching over your localStorage demo dataset—filtering by blood group,
+              city, area, availability, and urgency.
             </p>
           </div>
 
@@ -185,11 +175,7 @@ export function SmartSuggestions({
                 compact
                 icon={<Sparkles className="h-5 w-5" />}
                 title="No potential donor matches found"
-                description={
-                  isBackendConfigured
-                    ? 'No registered donor profiles currently match your filter criteria.'
-                    : 'No fabricated recommendations are shown. Connect AWS Amplify Gen 2 & DynamoDB to surface real potential matches.'
-                }
+                description="Try widening your city, area, or blood group filter—or register a demo donor."
               />
             ) : (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -225,11 +211,7 @@ export function SmartSuggestions({
               compact
               icon={<Sparkles className="h-5 w-5" />}
               title="No matching active blood requests"
-              description={
-                isBackendConfigured
-                  ? 'There are currently no active blood requests matching your selected blood group or location.'
-                  : 'No fabricated recommendations are shown. Connect AWS Amplify Gen 2 & DynamoDB to surface live active requests.'
-              }
+              description="No active demo requests match your selected blood group or location."
             />
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

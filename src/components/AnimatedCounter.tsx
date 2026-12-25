@@ -7,7 +7,7 @@ interface AnimatedCounterProps {
 }
 
 /**
- * Smooth animated counter for genuine DynamoDB numbers.
+ * Smooth animated counter for localStorage-backed statistics.
  * When `value` is 0, it renders 0 immediately with zero fabrication.
  */
 export function AnimatedCounter({ value, className }: AnimatedCounterProps) {

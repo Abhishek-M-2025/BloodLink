@@ -1,11 +1,13 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { HeartHandshake, MapPin, Search, ShieldCheck } from 'lucide-react';
+import { HeartHandshake, MapPin, Search } from 'lucide-react';
+import { DemoModeBanner } from '../components/DemoModeBanner';
 import { DonorCard } from '../components/DonorCard';
-import { BackendStatusBanner, EmptyState } from '../components/EmptyState';
+import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
 import { DonorSearchFiltersBar } from '../components/SearchFilters';
 import { useDonorSearch } from '../hooks/useBloodLinkData';
+import { deleteDonor, toggleDonorAvailability } from '../services/bloodlinkService';
 import type { BloodGroupCode, DonorSearchFilters } from '../types/bloodlink';
 
 const VALID_GROUPS = new Set<BloodGroupCode>([
@@ -23,7 +25,7 @@ const INITIAL_FILTERS: DonorSearchFilters = {
   bloodGroup: '',
   city: '',
   area: '',
-  availableOnly: true,
+  availableOnly: false,
   includeOtherAreasInCity: true,
 };
 
@@ -37,19 +39,29 @@ export function FindDonorsPage() {
     bloodGroup: groupParam && VALID_GROUPS.has(groupParam) ? groupParam : '',
     city: cityParam,
     area: areaParam,
-    availableOnly: true,
+    availableOnly: false,
     includeOtherAreasInCity: true,
   };
 
-  const { filters, setFilters, results, loading, error, isBackendConfigured, refetch } =
-    useDonorSearch(initialFromUrl);
+  const { filters, setFilters, results, loading, error, refetch } = useDonorSearch(initialFromUrl);
 
   const hasExact = results.exactAreaMatches.length > 0;
   const hasOtherCity = results.otherCityMatches.length > 0;
   const hasAreaFilter = Boolean(filters.area.trim());
 
+  async function handleToggle(id: string) {
+    await toggleDonorAvailability(id);
+    refetch();
+  }
+
+  async function handleDelete(id: string) {
+    if (!window.confirm('Delete this donor from local storage?')) return;
+    await deleteDonor(id);
+    refetch();
+  }
+
   return (
-    <div className="bg-surface-subtle py-10 sm:py-14">
+    <div className="bg-cream py-10 sm:py-14">
       <div className="container-app space-y-8">
         <div className="max-w-3xl">
           <span className="eyebrow">
@@ -60,14 +72,12 @@ export function FindDonorsPage() {
             Find Blood Donors
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-navy-muted sm:text-base">
-            Search voluntary donors by blood group, city, and locality. For example, searching{' '}
-            <strong className="text-navy">B+</strong> in{' '}
-            <strong className="text-navy">Shastri Nagar, Meerut</strong> prioritizes matching donors
-            in that area and optionally surfaces available matches elsewhere in Meerut.
+            Search clearly labeled sample and user-added donors stored locally in this browser. You
+            can toggle availability, remove entries, or register new demo donors.
           </p>
         </div>
 
-        <BackendStatusBanner isConnected={isBackendConfigured} />
+        <DemoModeBanner />
 
         <DonorSearchFiltersBar
           filters={filters}
@@ -75,42 +85,28 @@ export function FindDonorsPage() {
           onReset={() => setFilters(INITIAL_FILTERS)}
         />
 
-        {/* Privacy reminder */}
-        <div className="flex items-start gap-2.5 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 text-xs text-navy-muted shadow-soft">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-crimson" />
-          <p>
-            To protect donor privacy, BloodLink never publishes mobile numbers, email addresses, or
-            exact donation dates. Displayed blood groups are self-reported and must be verified by
-            licensed medical staff.
-          </p>
-        </div>
-
         {loading ? (
-          <LoadingState label="Searching donor records in DynamoDB…" />
+          <LoadingState label="Searching local donor records…" />
         ) : error ? (
           <ErrorState title="Could not search donors" message={error} onRetry={refetch} />
         ) : !hasExact && !hasOtherCity ? (
           <EmptyState
             icon={<Search className="h-5 w-5" />}
-            title={
-              isBackendConfigured
-                ? 'No donors match these filters'
-                : 'No donor records available yet'
-            }
-            description={
-              isBackendConfigured
-                ? 'Try widening your city or area search, turning off "Available donors only", or registering as a voluntary donor.'
-                : 'No sample or fake donors are shown. Deploy AWS Amplify Gen 2 & Amazon DynamoDB to load live donor records.'
-            }
+            title="No donors match these filters"
+            description="Try widening your city or area search, turning off 'Available donors only', or registering a new demo donor."
             action={
               <div className="flex flex-wrap justify-center gap-3">
                 <Link to="/donate" className="btn-primary">
                   <HeartHandshake className="h-4 w-4" />
-                  <span>Register as a Donor</span>
+                  <span>Register a Donor</span>
                 </Link>
-                <Link to="/blood-requests?action=new" className="btn-secondary">
-                  Submit Blood Request
-                </Link>
+                <button
+                  type="button"
+                  onClick={() => setFilters(INITIAL_FILTERS)}
+                  className="btn-secondary"
+                >
+                  Clear Filters
+                </button>
               </div>
             }
           />
@@ -122,7 +118,7 @@ export function FindDonorsPage() {
                   <h2 className="text-lg font-extrabold text-navy">
                     {hasAreaFilter ? `Matching Donors in "${filters.area.trim()}"` : 'Matching Donors'}
                   </h2>
-                  <span className="rounded-full bg-crimson-soft px-3 py-1 text-xs font-bold text-crimson tabular-nums">
+                  <span className="rounded-full bg-rosewash px-3 py-1 text-xs font-bold text-crimson tabular-nums">
                     {results.exactAreaMatches.length}{' '}
                     {results.exactAreaMatches.length === 1 ? 'Match' : 'Matches'}
                   </span>
@@ -133,6 +129,8 @@ export function FindDonorsPage() {
                       key={donor.id}
                       donor={donor}
                       matchType={hasAreaFilter ? 'exact-area' : undefined}
+                      onToggleAvailability={handleToggle}
+                      onDelete={handleDelete}
                     />
                   ))}
                 </div>
@@ -145,14 +143,20 @@ export function FindDonorsPage() {
                   <h2 className="text-lg font-extrabold text-navy">
                     Other Areas in {filters.city.trim()}
                   </h2>
-                  <span className="rounded-full bg-surface-muted px-3 py-1 text-xs font-bold text-navy-muted tabular-nums">
+                  <span className="rounded-full bg-iceblue px-3 py-1 text-xs font-bold text-navy tabular-nums">
                     {results.otherCityMatches.length}{' '}
                     {results.otherCityMatches.length === 1 ? 'Match' : 'Matches'}
                   </span>
                 </div>
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {results.otherCityMatches.map((donor) => (
-                    <DonorCard key={donor.id} donor={donor} matchType="same-city" />
+                    <DonorCard
+                      key={donor.id}
+                      donor={donor}
+                      matchType="same-city"
+                      onToggleAvailability={handleToggle}
+                      onDelete={handleDelete}
+                    />
                   ))}
                 </div>
               </div>

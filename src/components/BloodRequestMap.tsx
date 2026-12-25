@@ -12,19 +12,11 @@ import { EmptyState } from './EmptyState';
 interface BloodRequestMapProps {
   locationAggregates: RequestLocationAggregate[];
   loading: boolean;
-  isBackendConfigured: boolean;
 }
 
-/**
- * MAP 2: Blood Request Map
- * - Displays ONLY real active requests from Amazon DynamoDB at safe city/area granularity.
- * - Uses city-level reference centroids only when a city matches (no invented exact addresses).
- * - Exposes zero requester phone numbers, emails, or private home locations.
- */
 export function BloodRequestMap({
   locationAggregates,
   loading,
-  isBackendConfigured,
 }: BloodRequestMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const instanceRef = useRef<L.Map | null>(null);
@@ -148,11 +140,7 @@ export function BloodRequestMap({
             compact
             icon={<MapPin className="h-5 w-5" />}
             title="No active requests to map"
-            description={
-              isBackendConfigured
-                ? 'Active emergency blood requests will appear here by city and area once submitted.'
-                : 'No fabricated markers are displayed. Deploy AWS Amplify Gen 2 & DynamoDB to visualize live requests.'
-            }
+            description="Submit an active blood request or click Reset Demo Data to display city-level requests."
           />
         ) : (
           <div className="space-y-4">

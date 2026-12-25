@@ -23,7 +23,7 @@ function DemoBadge({ label = 'Illustrative Demo' }: { label?: string }) {
 /**
  * Premium Bento Grid Feature Showcase.
  * Every card is strictly an illustrative UI preview / sample layout and is
- * clearly labelled "Illustrative Demo" or "Sample UI". Zero DynamoDB mixing,
+ * clearly labelled "Illustrative Demo" or "Sample UI". Zero mixing with live user entries,
  * zero fake hospitals, phone numbers, addresses, testimonials, or counts.
  */
 export function BentoFeatureShowcase() {
@@ -41,8 +41,8 @@ export function BentoFeatureShowcase() {
               <span className="font-serif font-medium italic text-crimson">time matters</span>
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-navy-muted sm:text-base">
-              Preview how BloodLink workflows look using clearly labeled sample UI layouts—kept
-              strictly separate from live Amazon DynamoDB records.
+              Preview how BloodLink workflows look using clearly labeled sample UI layouts—paired
+              with interactive Demo Mode data stored in your browser.
             </p>
           </div>
           <DemoBadge label="Sample UI Previews Only" />
@@ -203,7 +203,7 @@ export function BentoFeatureShowcase() {
               Illustrative progress timeline shown for every real request tracking code:
             </p>
             <ol className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {['Pending', 'Donor Found', 'Appointment Scheduled', 'Completed'].map((step, i) => (
+              {['Pending', 'Accepted', 'Fulfilled', 'Cancelled'].map((step, i) => (
                 <li
                   key={step}
                   className={`rounded-2xl border p-3 text-center ${

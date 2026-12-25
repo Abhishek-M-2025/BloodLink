@@ -1,5 +1,6 @@
 import { AlertCircle, Database, RefreshCw } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { DemoModeBanner } from './DemoModeBanner';
 
 interface EmptyStateProps {
   icon?: ReactNode;
@@ -37,7 +38,7 @@ interface LoadingStateProps {
   rows?: number;
 }
 
-export function LoadingState({ label = 'Updating live network…', rows = 3 }: LoadingStateProps) {
+export function LoadingState({ label = 'Loading local records…', rows = 3 }: LoadingStateProps) {
   return (
     <div className="space-y-4" role="status" aria-live="polite">
       <div className="flex items-center justify-center gap-2.5 py-2 text-sm font-medium text-navy-muted">
@@ -71,7 +72,7 @@ interface ErrorStateProps {
 }
 
 export function ErrorState({
-  title = 'Unable to refresh records',
+  title = 'Unable to load records',
   message,
   onRetry,
 }: ErrorStateProps) {
@@ -95,18 +96,6 @@ export function ErrorState({
   );
 }
 
-export function BackendStatusBanner({ isConnected }: { isConnected: boolean }) {
-  if (isConnected) return null;
-
-  return (
-    <div className="rounded-2xl border border-amber-200/90 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-950 sm:text-sm">
-      <strong className="font-semibold">Backend not connected yet.</strong> BloodLink displays real
-      data from AWS Amplify Gen 2 &amp; Amazon DynamoDB only—no sample donors or fake statistics are
-      shown. Deploy the backend and generate{' '}
-      <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs text-amber-900">
-        amplify_outputs.json
-      </code>{' '}
-      to enable live reads and writes.
-    </div>
-  );
+export function BackendStatusBanner(_props?: { isConnected?: boolean }) {
+  return <DemoModeBanner />;
 }

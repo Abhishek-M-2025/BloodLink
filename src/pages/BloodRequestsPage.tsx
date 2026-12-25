@@ -3,13 +3,15 @@ import { useSearchParams } from 'react-router-dom';
 import { HeartPulse, ListChecks, Route } from 'lucide-react';
 import { BloodRequestCard } from '../components/BloodRequestCard';
 import { BloodRequestForm } from '../components/BloodRequestForm';
-import { BackendStatusBanner, EmptyState } from '../components/EmptyState';
+import { DemoModeBanner } from '../components/DemoModeBanner';
+import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
 import { RequestTracker } from '../components/RequestTracker';
 import { RequestSearchFiltersBar } from '../components/SearchFilters';
 import { StatusUpdateModal } from '../components/StatusUpdateModal';
 import { useBloodRequests } from '../hooks/useBloodLinkData';
+import { deleteBloodRequest } from '../services/bloodlinkService';
 import type { BloodGroupCode, BloodRequestRecord, RequestSearchFilters } from '../types/bloodlink';
 
 type ActiveTab = 'list' | 'new' | 'track';
@@ -46,7 +48,7 @@ export function BloodRequestsPage() {
     actionParam === 'new' ? 'new' : codeParam ? 'track' : 'list',
   );
   const [trackingCode, setTrackingCode] = useState(codeParam);
-  const [policyRequest, setPolicyRequest] = useState<BloodRequestRecord | null>(null);
+  const [editingRequest, setEditingRequest] = useState<BloodRequestRecord | null>(null);
 
   const initialFromUrl: RequestSearchFilters = {
     bloodGroup: groupParam && VALID_GROUPS.has(groupParam) ? groupParam : '',
@@ -59,7 +61,7 @@ export function BloodRequestsPage() {
     status: '',
   };
 
-  const { filters, setFilters, requests, loading, error, isBackendConfigured, refetch } =
+  const { filters, setFilters, requests, loading, error, refetch } =
     useBloodRequests(initialFromUrl);
 
   useEffect(() => {
@@ -88,6 +90,12 @@ export function BloodRequestsPage() {
     setSearchParams({ code });
   }
 
+  async function handleDelete(id: string) {
+    if (!window.confirm('Delete this blood request from local storage?')) return;
+    await deleteBloodRequest(id);
+    refetch();
+  }
+
   return (
     <div className="bg-cream py-10 sm:py-14">
       <div className="container-app space-y-8">
@@ -101,8 +109,8 @@ export function BloodRequestsPage() {
               Blood Requests
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-navy-muted sm:text-base">
-              Real blood requests sorted by urgency from Amazon DynamoDB. Submit a new request or
-              track an existing tracking code.
+              Sample and user-added blood requests stored locally in this browser—create, filter,
+              update status, track timelines, or remove entries.
             </p>
           </div>
 
@@ -152,7 +160,7 @@ export function BloodRequestsPage() {
           </div>
         </div>
 
-        <BackendStatusBanner isConnected={isBackendConfigured} />
+        <DemoModeBanner />
 
         {tab === 'list' && (
           <div className="space-y-6">
@@ -163,7 +171,7 @@ export function BloodRequestsPage() {
             />
 
             {loading ? (
-              <LoadingState label="Loading blood requests from DynamoDB…" />
+              <LoadingState label="Loading local blood requests…" />
             ) : error ? (
               <ErrorState
                 title="Could not load blood requests"
@@ -173,20 +181,12 @@ export function BloodRequestsPage() {
             ) : requests.length === 0 ? (
               <EmptyState
                 icon={<HeartPulse className="h-5 w-5" />}
-                title={
-                  isBackendConfigured
-                    ? 'No blood requests match your filters'
-                    : 'No blood requests available yet'
-                }
-                description={
-                  isBackendConfigured
-                    ? 'No live records match your selected filters. Try resetting filters or submitting a new request.'
-                    : 'No fabricated or sample requests are displayed. Connect AWS Amplify Gen 2 & Amazon DynamoDB to load real records.'
-                }
+                title="No blood requests match these filters"
+                description="Try clearing filters or submitting a new emergency request."
                 action={
                   <button type="button" onClick={() => switchTab('new')} className="btn-primary">
                     <HeartPulse className="h-4 w-4" />
-                    <span>Submit Emergency Request</span>
+                    <span>Submit Request</span>
                   </button>
                 }
               />
@@ -197,7 +197,8 @@ export function BloodRequestsPage() {
                     key={req.id}
                     request={req}
                     onTrack={handleTrackFromCard}
-                    onViewStatusPolicy={(target) => setPolicyRequest(target)}
+                    onUpdateStatus={(target) => setEditingRequest(target)}
+                    onDelete={handleDelete}
                   />
                 ))}
               </div>
@@ -208,9 +209,8 @@ export function BloodRequestsPage() {
         {tab === 'new' && (
           <div className="mx-auto max-w-3xl">
             <BloodRequestForm
-              isBackendConfigured={isBackendConfigured}
               onSuccess={() => {
-                void refetch();
+                refetch();
               }}
             />
           </div>
@@ -221,12 +221,18 @@ export function BloodRequestsPage() {
             embedded
             key={trackingCode}
             initialCode={trackingCode}
-            onViewStatusPolicy={(target) => setPolicyRequest(target)}
+            onUpdateStatus={(target) => setEditingRequest(target)}
           />
         )}
       </div>
 
-      <StatusUpdateModal request={policyRequest} onClose={() => setPolicyRequest(null)} />
+      <StatusUpdateModal
+        request={editingRequest}
+        onClose={() => setEditingRequest(null)}
+        onUpdated={() => {
+          refetch();
+        }}
+      />
     </div>
   );
 }

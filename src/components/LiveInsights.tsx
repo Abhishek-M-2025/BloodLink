@@ -1,9 +1,8 @@
 import { motion } from 'framer-motion';
 import {
   Activity,
-  CloudOff,
-  Database,
   Droplets,
+  HardDrive,
   HeartPulse,
   MapPin,
   RefreshCw,
@@ -11,12 +10,12 @@ import {
 } from 'lucide-react';
 import type { ImpactStatistics } from '../types/bloodlink';
 import { AnimatedCounter } from './AnimatedCounter';
+import { DemoModeBanner } from './DemoModeBanner';
 
 interface LiveInsightsProps {
   stats: ImpactStatistics;
   loading: boolean;
   error: string | null;
-  isBackendConfigured: boolean;
   lastCheckedAt?: string | null;
   onRefresh: () => void;
 }
@@ -25,7 +24,6 @@ export function LiveInsights({
   stats,
   loading,
   error,
-  isBackendConfigured,
   lastCheckedAt,
   onRefresh,
 }: LiveInsightsProps) {
@@ -41,7 +39,7 @@ export function LiveInsights({
     {
       label: 'Active Blood Requests',
       value: stats.activeRequests,
-      sublabel: `${stats.totalRequests} total submitted requests`,
+      sublabel: `${stats.totalRequests} total (${stats.fulfilledRequests} fulfilled)`,
       icon: HeartPulse,
       iconClass: 'bg-crimson text-white shadow-crimson',
       valueClass: 'text-navy',
@@ -57,9 +55,9 @@ export function LiveInsights({
     {
       label: 'Cities Covered',
       value: stats.citiesCovered,
-      sublabel: 'Unique normalized cities in DynamoDB',
+      sublabel: 'Unique cities in local demo dataset',
       icon: MapPin,
-      iconClass: 'bg-surface-muted text-navy',
+      iconClass: 'bg-iceblue text-iceblue-accent',
       valueClass: 'text-navy',
     },
   ];
@@ -67,41 +65,30 @@ export function LiveInsights({
   return (
     <section id="insights" className="bg-cream py-14 sm:py-20">
       <div className="container-app">
+        <div className="mb-7">
+          <DemoModeBanner />
+        </div>
+
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <span className="eyebrow">
               <Activity className="h-3.5 w-3.5" />
-              <span>BloodLink Live Insights</span>
+              <span>Demo Insights Dashboard</span>
             </span>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">
-              Live platform{' '}
-              <span className="font-serif font-medium italic text-crimson">metrics</span>
+              Platform{' '}
+              <span className="font-serif font-medium italic text-crimson">statistics</span>
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-navy-muted sm:text-base">
-              Every figure below is computed directly from Amazon DynamoDB records with no
-              double-counting and no fabricated numbers.
+              Calculated directly from your browser&apos;s localStorage dataset—updates instantly
+              when you register a donor, submit a request, toggle availability, or reset demo data.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold ${
-                isBackendConfigured && !error
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                  : 'border-amber-200 bg-amber-50 text-amber-900'
-              }`}
-            >
-              {isBackendConfigured && !error ? (
-                <>
-                  <Database className="h-3.5 w-3.5" />
-                  <span>Connected to Amplify Data</span>
-                </>
-              ) : (
-                <>
-                  <CloudOff className="h-3.5 w-3.5" />
-                  <span>{error ? 'API Error' : 'Backend Not Connected'}</span>
-                </>
-              )}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-iceblue-border bg-white px-3 py-1.5 text-xs font-bold text-navy shadow-soft">
+              <HardDrive className="h-3.5 w-3.5 text-iceblue-accent" />
+              <span>Local Storage Active</span>
             </span>
 
             <button
@@ -111,19 +98,14 @@ export function LiveInsights({
               className="btn-secondary px-4 py-2 text-xs"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-              <span>{loading ? 'Checking API…' : 'Refresh'}</span>
+              <span>{loading ? 'Refreshing…' : 'Refresh'}</span>
             </button>
           </div>
         </div>
 
         {lastCheckedAt && !loading && (
           <p className="mt-3 text-right text-[11px] font-medium text-navy-muted">
-            Last connectivity check: <span className="font-mono">{lastCheckedAt}</span> —{' '}
-            {error
-              ? 'API request returned an error'
-              : isBackendConfigured
-                ? 'Live Amplify Data API responded'
-                : 'No amplify_outputs.json found (build-time config required after deploy)'}
+            Refreshed from localStorage at <span className="font-mono">{lastCheckedAt}</span>
           </p>
         )}
 
@@ -132,16 +114,7 @@ export function LiveInsights({
             role="alert"
             className="mt-6 rounded-2xl border border-crimson/25 bg-rosewash px-4 py-3.5 text-sm text-crimson"
           >
-            <strong className="font-bold">Unable to load live statistics:</strong> {error}
-          </div>
-        )}
-
-        {!isBackendConfigured && !loading && !error && (
-          <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-xs leading-relaxed text-amber-950">
-            <strong className="font-semibold">Awaiting backend deployment:</strong> No{' '}
-            <code className="rounded bg-amber-100 px-1 py-0.5 font-mono">amplify_outputs.json</code>{' '}
-            configuration is detected yet, so all live metrics truthfully display{' '}
-            <strong>0</strong> until AWS Amplify Gen 2 &amp; Amazon DynamoDB are deployed.
+            {error}
           </div>
         )}
 
@@ -168,15 +141,11 @@ export function LiveInsights({
                   </span>
                 </div>
 
-                {loading ? (
-                  <div className="mt-5 h-10 w-20 animate-pulse rounded-xl bg-surface-muted" />
-                ) : (
-                  <p
-                    className={`tabular-nums mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl ${card.valueClass}`}
-                  >
-                    <AnimatedCounter value={card.value} />
-                  </p>
-                )}
+                <p
+                  className={`tabular-nums mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl ${card.valueClass}`}
+                >
+                  <AnimatedCounter value={card.value} />
+                </p>
 
                 <p className="mt-2.5 text-xs font-medium text-navy-muted">{card.sublabel}</p>
               </motion.div>

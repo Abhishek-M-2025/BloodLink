@@ -22,14 +22,12 @@ interface AnalyticsChartsProps {
   bloodGroupCounts: BloodGroupCountItem[];
   requestStatusCounts: RequestStatusCountItem[];
   loading: boolean;
-  isBackendConfigured: boolean;
 }
 
 export function AnalyticsCharts({
   bloodGroupCounts,
   requestStatusCounts,
   loading,
-  isBackendConfigured,
 }: AnalyticsChartsProps) {
   const totalDonors = bloodGroupCounts.reduce((acc, item) => acc + item.donors, 0);
   const totalRequests = requestStatusCounts.reduce((acc, item) => acc + item.count, 0);
@@ -48,8 +46,8 @@ export function AnalyticsCharts({
             <span className="font-serif font-medium italic text-crimson">request status</span>
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-navy-muted sm:text-base">
-            Generated strictly from live Amazon DynamoDB records—no sample series or fabricated
-            trends.
+            Generated from your browser&apos;s localStorage dataset—updates automatically when you add,
+            update, delete, or reset demo records.
           </p>
         </div>
 
@@ -80,11 +78,7 @@ export function AnalyticsCharts({
                     compact
                     icon={<BarChart3 className="h-5 w-5" />}
                     title="No donor records yet"
-                    description={
-                      isBackendConfigured
-                        ? 'Once voluntary donors register, their blood group distribution will appear here automatically.'
-                        : 'Deploy AWS Amplify Gen 2 and connect DynamoDB to populate this live bar chart.'
-                    }
+                    description="Register a donor or click Reset Demo Data to populate this bar chart."
                   />
                 </div>
               ) : (
@@ -122,7 +116,7 @@ export function AnalyticsCharts({
                   <span>Blood Request Status</span>
                 </h3>
                 <p className="mt-0.5 text-xs text-navy-muted">
-                  Pending, Donor Found, Appointment Scheduled, and Completed
+                  Pending, Accepted, Fulfilled, and Cancelled
                 </p>
               </div>
               <span className="tabular-nums rounded-full bg-white px-3 py-1 text-xs font-bold text-navy shadow-soft">
@@ -139,11 +133,7 @@ export function AnalyticsCharts({
                     compact
                     icon={<PieIcon className="h-5 w-5" />}
                     title="No blood requests yet"
-                    description={
-                      isBackendConfigured
-                        ? 'Submitted emergency requests will populate this status breakdown automatically.'
-                        : 'Deploy AWS Amplify Gen 2 and connect DynamoDB to populate this live donut chart.'
-                    }
+                    description="Submit a request or click Reset Demo Data to populate this donut chart."
                   />
                 </div>
               ) : (

@@ -5,7 +5,7 @@ import { normalizeLocation } from './formatting';
  *
  * IMPORTANT: These coordinates are NOT map markers or fake records.
  * They are used SOLELY to plot aggregated, anonymized city-level counts when
- * REAL records from Amazon DynamoDB match a city name. Unlisted cities are
+ * stored localStorage records match a city name. Unlisted cities are
  * shown safely in the city-level summary list without inventing coordinates.
  */
 const CITY_CENTROIDS: Record<string, { lat: number; lng: number }> = {

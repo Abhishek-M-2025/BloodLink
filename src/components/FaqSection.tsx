@@ -4,28 +4,28 @@ import { ChevronDown, HelpCircle } from 'lucide-react';
 
 const FAQ_ITEMS = [
   {
-    q: 'Do I need to create an account or log in to use BloodLink?',
-    a: 'No. This MVP intentionally has no mandatory login wall. Visitors can search matching donors by city and area, browse open blood requests, register voluntarily as a donor, and submit emergency blood requests immediately.',
+    q: 'Where is BloodLink data stored right now?',
+    a: 'Demo Mode is active: all donor profiles, blood requests, status updates, and timeline events are stored locally inside your browser using localStorage. There is no external database or cloud sync in this build.',
   },
   {
-    q: 'Are donor phone numbers and email addresses shown publicly?',
-    a: 'Never. BloodLink separates public directory details from private contact records at the backend schema level. DonorPrivateContact and BloodRequestPrivateContact allow write-only `create` operations for public API keys—nobody can query or list private numbers or emails from the browser.',
+    q: 'Will my newly added donors and requests stay after refreshing the page?',
+    a: 'Yes. Any donor you register, request you submit, availability toggle, or status change persists in localStorage across page reloads inside the same browser.',
   },
   {
-    q: 'How does nearby search work without GPS tracking?',
-    a: 'BloodLink uses simple, fast City + Area matching. For example, searching for B+ in Shastri Nagar, Meerut shows exact area matches first and can optionally display matching donors from other areas of Meerut.',
+    q: 'How do I restore the original sample dataset?',
+    a: 'Click the Reset Demo Data button inside the Demo Mode banner to restore the original 14 fictional donors and 9 fictional blood requests.',
   },
   {
-    q: 'Are blood groups shown on BloodLink medically verified?',
-    a: 'No. Blood groups entered in this MVP are self-reported for coordination purposes only. Actual blood typing, donor eligibility screening, infectious disease testing, and cross-matching must always be completed by authorized medical professionals at licensed hospitals or blood banks.',
+    q: 'Are the seeded donor names, phone numbers, and hospitals real?',
+    a: 'No. Every seeded profile, contact number, email address, and sample hospital entry is strictly fictional and labeled as Demo/Sample data.',
   },
   {
-    q: 'Which AWS services power BloodLink?',
-    a: 'BloodLink uses strictly two AWS services: AWS Amplify (Gen 2 Hosting & Data API) and Amazon DynamoDB (tables for donor profiles, private contacts, blood requests, and status timeline history). No Cognito, Lambda, SNS, or S3 services are used.',
+    q: 'Are blood groups medically verified?',
+    a: 'No. Blood groups entered in BloodLink are self-reported. Actual blood typing, donor eligibility screening, infectious disease testing, and cross-matching must always be completed by authorized medical professionals at licensed hospitals or blood banks.',
   },
   {
-    q: 'Why do metrics and maps show zero or empty states right now?',
-    a: 'BloodLink never displays fabricated donors, fake requests, dummy hospitals, or sample chart numbers. Metrics, maps, charts, and smart suggestions populate strictly from real Amazon DynamoDB records once the Amplify Gen 2 backend is deployed and records are submitted.',
+    q: 'Which AWS service is used to deploy this project?',
+    a: 'Only AWS Amplify Hosting is required to build and serve the static React + Vite frontend (`dist/`) directly from GitHub.',
   },
 ];
 
@@ -43,11 +43,11 @@ export function FaqSection() {
             </span>
             <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">
               Clear answers about{' '}
-              <span className="font-serif font-medium italic text-crimson">safety &amp; privacy</span>
+              <span className="font-serif font-medium italic text-crimson">Demo Mode &amp; safety</span>
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-navy-muted sm:text-base">
-              Everything you need to know about how BloodLink handles donor privacy, medical
-              responsibility, and AWS DynamoDB coordination.
+              Quick overview of localStorage persistence, sample records, medical safety, and AWS
+              Amplify Hosting deployment.
             </p>
           </div>
 

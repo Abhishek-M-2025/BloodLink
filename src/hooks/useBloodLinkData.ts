@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  buildEmptySnapshot,
-  fetchLivePlatformSnapshot,
-  listBloodRequests,
-  searchDonors,
-} from '../services/bloodlinkService';
+  getSnapshot,
+  listBloodRequestsLocal,
+  searchDonorsLocal,
+  STORAGE_KEY,
+  STORE_UPDATED_EVENT,
+} from '../services/localStore';
 import type {
   BloodRequestRecord,
   DonorMatchResult,
@@ -13,18 +14,41 @@ import type {
   RequestSearchFilters,
 } from '../types/bloodlink';
 
-export function useLivePlatformSnapshot() {
-  const [snapshot, setSnapshot] = useState<LivePlatformSnapshot>(() => buildEmptySnapshot());
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isBackendConfigured, setIsBackendConfigured] = useState(false);
-  const [lastCheckedAt, setLastCheckedAt] = useState<string | null>(null);
+function subscribeToStoreChanges(callback: () => void): () => void {
+  const handleLocal = () => callback();
+  const handleStorage = (e: StorageEvent) => {
+    if (!e.key || e.key === STORAGE_KEY) callback();
+  };
 
-  const load = useCallback(async () => {
+  window.addEventListener(STORE_UPDATED_EVENT, handleLocal);
+  window.addEventListener('storage', handleStorage);
+  return () => {
+    window.removeEventListener(STORE_UPDATED_EVENT, handleLocal);
+    window.removeEventListener('storage', handleStorage);
+  };
+}
+
+export function useLivePlatformSnapshot() {
+  const [snapshot, setSnapshot] = useState<LivePlatformSnapshot>(() => getSnapshot().data!);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [lastCheckedAt, setLastCheckedAt] = useState<string>(() =>
+    new Date().toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    }),
+  );
+
+  const load = useCallback(() => {
     setLoading(true);
     setError(null);
-    const result = await fetchLivePlatformSnapshot();
-    setIsBackendConfigured(result.isBackendConfigured);
+    const result = getSnapshot();
+    if (result.error || !result.data) {
+      setError(result.error ?? 'Failed to read local storage data.');
+    } else {
+      setSnapshot(result.data);
+    }
     setLastCheckedAt(
       new Date().toLocaleTimeString('en-IN', {
         hour: '2-digit',
@@ -32,53 +56,49 @@ export function useLivePlatformSnapshot() {
         second: '2-digit',
       }),
     );
-    if (result.error) {
-      setError(result.error);
-      setSnapshot(buildEmptySnapshot());
-    } else if (result.data) {
-      setSnapshot(result.data);
-    }
     setLoading(false);
   }, []);
 
   useEffect(() => {
-    void load();
+    return subscribeToStoreChanges(load);
   }, [load]);
 
-  return { snapshot, loading, error, isBackendConfigured, lastCheckedAt, refetch: load };
-}
-
-export function useImpactStats() {
-  const { snapshot, loading, error, isBackendConfigured, refetch } = useLivePlatformSnapshot();
-  return { stats: snapshot.stats, loading, error, isBackendConfigured, refetch };
+  return {
+    snapshot,
+    loading,
+    error,
+    lastCheckedAt,
+    refetch: load,
+  };
 }
 
 export function useDonorSearch(initialFilters: DonorSearchFilters) {
   const [filters, setFilters] = useState<DonorSearchFilters>(initialFilters);
-  const [results, setResults] = useState<DonorMatchResult>({
-    exactAreaMatches: [],
-    otherCityMatches: [],
-  });
-  const [loading, setLoading] = useState(true);
+  const [results, setResults] = useState<DonorMatchResult>(
+    () => searchDonorsLocal(initialFilters).data!,
+  );
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isBackendConfigured, setIsBackendConfigured] = useState(false);
 
-  const executeSearch = useCallback(async (activeFilters: DonorSearchFilters) => {
+  const executeSearch = useCallback((activeFilters: DonorSearchFilters) => {
     setLoading(true);
     setError(null);
-    const result = await searchDonors(activeFilters);
-    setIsBackendConfigured(result.isBackendConfigured);
-    if (result.error) {
-      setError(result.error);
+    const result = searchDonorsLocal(activeFilters);
+    if (result.error || !result.data) {
+      setError(result.error ?? 'Failed to search local donor records.');
       setResults({ exactAreaMatches: [], otherCityMatches: [] });
-    } else if (result.data) {
+    } else {
       setResults(result.data);
     }
     setLoading(false);
   }, []);
 
   useEffect(() => {
-    void executeSearch(filters);
+    executeSearch(filters);
+  }, [executeSearch, filters]);
+
+  useEffect(() => {
+    return subscribeToStoreChanges(() => executeSearch(filters));
   }, [executeSearch, filters]);
 
   return {
@@ -87,34 +107,37 @@ export function useDonorSearch(initialFilters: DonorSearchFilters) {
     results,
     loading,
     error,
-    isBackendConfigured,
     refetch: () => executeSearch(filters),
   };
 }
 
 export function useBloodRequests(initialFilters: RequestSearchFilters) {
   const [filters, setFilters] = useState<RequestSearchFilters>(initialFilters);
-  const [requests, setRequests] = useState<BloodRequestRecord[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [requests, setRequests] = useState<BloodRequestRecord[]>(
+    () => listBloodRequestsLocal(initialFilters).data!,
+  );
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isBackendConfigured, setIsBackendConfigured] = useState(false);
 
-  const executeLoad = useCallback(async (activeFilters: RequestSearchFilters) => {
+  const executeLoad = useCallback((activeFilters: RequestSearchFilters) => {
     setLoading(true);
     setError(null);
-    const result = await listBloodRequests(activeFilters);
-    setIsBackendConfigured(result.isBackendConfigured);
-    if (result.error) {
-      setError(result.error);
+    const result = listBloodRequestsLocal(activeFilters);
+    if (result.error || !result.data) {
+      setError(result.error ?? 'Failed to load local blood requests.');
       setRequests([]);
-    } else if (result.data) {
+    } else {
       setRequests(result.data);
     }
     setLoading(false);
   }, []);
 
   useEffect(() => {
-    void executeLoad(filters);
+    executeLoad(filters);
+  }, [executeLoad, filters]);
+
+  useEffect(() => {
+    return subscribeToStoreChanges(() => executeLoad(filters));
   }, [executeLoad, filters]);
 
   return {
@@ -123,7 +146,6 @@ export function useBloodRequests(initialFilters: RequestSearchFilters) {
     requests,
     loading,
     error,
-    isBackendConfigured,
     refetch: () => executeLoad(filters),
   };
 }

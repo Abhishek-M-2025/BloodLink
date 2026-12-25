@@ -1,4 +1,13 @@
-import { Building2, Calendar, Clock, Droplets, Lock, MapPin, Route } from 'lucide-react';
+import {
+  Building2,
+  Calendar,
+  Clock,
+  Droplets,
+  MapPin,
+  RefreshCw,
+  Route,
+  Trash2,
+} from 'lucide-react';
 import type { BloodRequestRecord } from '../types/bloodlink';
 import {
   formatBloodGroup,
@@ -11,13 +20,15 @@ import { ShareableBriefButton } from './ShareableBriefButton';
 interface BloodRequestCardProps {
   request: BloodRequestRecord;
   onTrack: (trackingCode: string) => void;
-  onViewStatusPolicy: (request: BloodRequestRecord) => void;
+  onUpdateStatus: (request: BloodRequestRecord) => void;
+  onDelete?: (id: string) => void;
 }
 
 export function BloodRequestCard({
   request,
   onTrack,
-  onViewStatusPolicy,
+  onUpdateStatus,
+  onDelete,
 }: BloodRequestCardProps) {
   const urgency = URGENCY_META[request.urgency];
   const status = REQUEST_STATUS_META[request.status];
@@ -37,10 +48,13 @@ export function BloodRequestCard({
               <p className="font-mono text-[11px] font-bold tracking-wide text-navy-muted">
                 {request.trackingCode}
               </p>
+              <span className="rounded-full bg-iceblue px-2 py-0.5 text-[10px] font-bold uppercase text-navy">
+                {request.isDemo ? 'Sample' : 'Local'}
+              </span>
               {recent && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
                   <Clock className="h-2.5 w-2.5" />
-                  Recently updated
+                  Updated
                 </span>
               )}
             </div>
@@ -99,23 +113,33 @@ export function BloodRequestCard({
           >
             {status.label}
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => onTrack(request.trackingCode)}
-              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-navy transition hover:border-crimson/35 hover:text-crimson"
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-navy transition hover:border-crimson/35 hover:text-crimson"
             >
               <Route className="h-3.5 w-3.5" />
               <span>Track</span>
             </button>
             <button
               type="button"
-              onClick={() => onViewStatusPolicy(request)}
-              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-surface-muted px-2.5 py-1.5 text-xs font-semibold text-navy transition hover:bg-rosewash hover:text-crimson"
+              onClick={() => onUpdateStatus(request)}
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-crimson px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-crimson-deep"
             >
-              <Lock className="h-3 w-3" />
-              <span>Status Info</span>
+              <RefreshCw className="h-3 w-3" />
+              <span>Update</span>
             </button>
+            {onDelete && (
+              <button
+                type="button"
+                aria-label={`Delete ${request.trackingCode}`}
+                onClick={() => onDelete(request.id)}
+                className="inline-flex min-h-[34px] items-center justify-center rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-slate-500 transition hover:border-crimson/35 hover:bg-rosewash hover:text-crimson"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
         </div>
         <div className="mt-2.5 flex justify-end">

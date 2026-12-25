@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { CheckCircle2, Lock, ShieldCheck, UserPlus } from 'lucide-react';
+import { CheckCircle2, HardDrive, ShieldCheck, UserPlus } from 'lucide-react';
 import { registerDonor } from '../services/bloodlinkService';
 import type {
   DonorPublicRecord,
@@ -13,7 +13,6 @@ import { BloodGroupSelector } from './BloodGroupSelector';
 
 interface DonorRegistrationFormProps {
   onSuccess?: (donor: DonorPublicRecord) => void;
-  isBackendConfigured: boolean;
 }
 
 const INITIAL_STATE: DonorRegistrationInput = {
@@ -28,10 +27,7 @@ const INITIAL_STATE: DonorRegistrationInput = {
   consentToReceiveRequests: false,
 };
 
-export function DonorRegistrationForm({
-  onSuccess,
-  isBackendConfigured,
-}: DonorRegistrationFormProps) {
+export function DonorRegistrationForm({ onSuccess }: DonorRegistrationFormProps) {
   const [form, setForm] = useState<DonorRegistrationInput>(INITIAL_STATE);
   const [errors, setErrors] = useState<ValidationErrors<keyof DonorRegistrationInput>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -67,19 +63,16 @@ export function DonorRegistrationForm({
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
           <CheckCircle2 className="h-7 w-7" />
         </div>
-        <h3 className="mt-4 text-2xl font-extrabold text-navy">Thank you for registering!</h3>
+        <h3 className="mt-4 text-2xl font-extrabold text-navy">Donor saved locally!</h3>
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-navy-muted">
-          Your public donor listing (<strong className="text-navy">{savedDonor.displayName}</strong>
-          , <strong className="text-crimson">{formatBloodGroup(savedDonor.bloodGroup)}</strong> in{' '}
-          {savedDonor.area}, {savedDonor.city}) has been saved to Amazon DynamoDB. Your phone number
-          and email were stored separately in a write-only private table.
+          <strong className="text-navy">{savedDonor.displayName}</strong> (
+          <strong className="text-crimson">{formatBloodGroup(savedDonor.bloodGroup)}</strong> in{' '}
+          {savedDonor.area}, {savedDonor.city}) has been saved to this browser&apos;s{' '}
+          <code className="font-mono text-xs">localStorage</code> and now appears in Find Donors,
+          charts, maps, and statistics.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => setSavedDonor(null)}
-            className="btn-secondary"
-          >
+          <button type="button" onClick={() => setSavedDonor(null)} className="btn-secondary">
             Register Another Donor
           </button>
         </div>
@@ -93,28 +86,19 @@ export function DonorRegistrationForm({
         <div>
           <h2 className="text-xl font-extrabold text-navy">Donor Registration Form</h2>
           <p className="mt-1 text-sm text-navy-muted">
-            Voluntary registration with no account or login required.
+            Demo Mode Active — Records are saved locally in this browser.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-surface-muted px-3 py-1 text-[11px] font-semibold text-navy-muted sm:self-auto">
-          <Lock className="h-3.5 w-3.5 text-crimson" />
-          Private Contact Protection
+        <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-iceblue px-3 py-1 text-[11px] font-semibold text-navy sm:self-auto">
+          <HardDrive className="h-3.5 w-3.5 text-crimson" />
+          localStorage Demo
         </span>
       </div>
-
-      {!isBackendConfigured && (
-        <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-950">
-          <strong className="font-semibold">Backend not connected:</strong> Form validation works
-          now, and records will save to Amazon DynamoDB once AWS Amplify Gen 2 is deployed and{' '}
-          <code className="rounded bg-amber-100 px-1 py-0.5 font-mono">amplify_outputs.json</code>{' '}
-          is generated.
-        </div>
-      )}
 
       {serverError && (
         <div
           role="alert"
-          className="mt-5 rounded-xl border border-crimson/25 bg-crimson-soft px-4 py-3 text-sm font-medium text-crimson"
+          className="mt-5 rounded-xl border border-crimson/25 bg-rosewash px-4 py-3 text-sm font-medium text-crimson"
         >
           {serverError}
         </div>
@@ -146,12 +130,9 @@ export function DonorRegistrationForm({
                 setForm((prev) => ({ ...prev, fullName: e.target.value }));
                 setErrors((prev) => ({ ...prev, fullName: undefined }));
               }}
-              placeholder="Your full name"
+              placeholder="Fictional demo name"
               className="input-field"
             />
-            <p className="mt-1 text-[11px] text-slate-500">
-              Displayed publicly only as first name &amp; last initial.
-            </p>
             {errors.fullName && (
               <p role="alert" className="mt-1 text-xs font-medium text-crimson">
                 {errors.fullName}
@@ -174,9 +155,6 @@ export function DonorRegistrationForm({
               }}
               className="input-field"
             />
-            <p className="mt-1 text-[11px] text-slate-500">
-              Leave blank if this is your first voluntary donation.
-            </p>
             {errors.lastDonationDate && (
               <p role="alert" className="mt-1 text-xs font-medium text-crimson">
                 {errors.lastDonationDate}
@@ -234,20 +212,22 @@ export function DonorRegistrationForm({
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="donor-mobile" className="label-field">
-              Mobile Number * (Stored Privately)
+              Demo Mobile Number *
             </label>
             <input
               id="donor-mobile"
               type="tel"
-              autoComplete="tel"
               value={form.mobileNumber}
               onChange={(e) => {
                 setForm((prev) => ({ ...prev, mobileNumber: e.target.value }));
                 setErrors((prev) => ({ ...prev, mobileNumber: undefined }));
               }}
-              placeholder="+91 98XXXXXXXX"
+              placeholder="+91 90000 00199"
               className="input-field"
             />
+            <p className="mt-1 text-[11px] text-slate-500">
+              Please use fictional demo contact details in Demo Mode.
+            </p>
             {errors.mobileNumber && (
               <p role="alert" className="mt-1 text-xs font-medium text-crimson">
                 {errors.mobileNumber}
@@ -257,18 +237,17 @@ export function DonorRegistrationForm({
 
           <div>
             <label htmlFor="donor-email" className="label-field">
-              Email (Optional, Stored Privately)
+              Demo Email (Optional)
             </label>
             <input
               id="donor-email"
               type="email"
-              autoComplete="email"
               value={form.email}
               onChange={(e) => {
                 setForm((prev) => ({ ...prev, email: e.target.value }));
                 setErrors((prev) => ({ ...prev, email: undefined }));
               }}
-              placeholder="you@example.com"
+              placeholder="demo@example.invalid"
               className="input-field"
             />
             {errors.email && (
@@ -279,7 +258,7 @@ export function DonorRegistrationForm({
           </div>
         </div>
 
-        <div className="space-y-3 rounded-2xl bg-surface-subtle p-4 ring-1 ring-slate-200/70">
+        <div className="space-y-3 rounded-2xl bg-cream p-4 ring-1 ring-slate-200/70">
           <label className="flex cursor-pointer items-start gap-3">
             <input
               type="checkbox"
@@ -289,9 +268,6 @@ export function DonorRegistrationForm({
             />
             <span className="text-sm text-navy">
               <strong className="font-semibold">Currently available to donate</strong>
-              <span className="block text-xs text-navy-muted">
-                Uncheck if you need to pause visibility in available-only searches.
-              </span>
             </span>
           </label>
 
@@ -309,11 +285,10 @@ export function DonorRegistrationForm({
               className="mt-0.5 h-4 w-4 rounded border-slate-300 text-crimson focus:ring-crimson"
             />
             <span className="text-sm text-navy">
-              <strong className="font-semibold">Consent to receive blood requests *</strong>
+              <strong className="font-semibold">Consent to list this demo donor locally *</strong>
               <span className="block text-xs text-navy-muted">
-                I voluntarily consent to my non-sensitive profile (display initial, blood group,
-                city, area, availability) being listed for matching coordination. My phone and email
-                will remain hidden from public visitors.
+                Saved only inside this browser&apos;s localStorage. Reset Demo Data restores the
+                original sample records anytime.
               </span>
             </span>
           </label>
@@ -327,9 +302,8 @@ export function DonorRegistrationForm({
         <div className="flex items-start gap-2.5 text-xs leading-relaxed text-navy-muted">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-crimson" />
           <span>
-            BloodLink records self-reported blood groups for coordination only. Medical eligibility,
-            hemoglobin checks, and blood typing are verified by licensed medical facilities before
-            donation.
+            Medical eligibility, hemoglobin checks, and blood typing are always verified by licensed
+            medical professionals.
           </span>
         </div>
 
@@ -339,7 +313,7 @@ export function DonorRegistrationForm({
           className="btn-primary w-full py-3.5 text-[15px]"
         >
           <UserPlus className="h-4 w-4" />
-          <span>{submitting ? 'Saving to DynamoDB…' : 'Complete Donor Registration'}</span>
+          <span>{submitting ? 'Saving Locally…' : 'Register Demo Donor'}</span>
         </button>
       </div>
     </form>

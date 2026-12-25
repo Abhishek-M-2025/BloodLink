@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, HeartHandshake, HeartPulse, Search } from 'lucide-react';
@@ -14,43 +15,43 @@ import { HumanStorySection } from '../components/HumanStorySection';
 import { LiveInsights } from '../components/LiveInsights';
 import { RequestTracker } from '../components/RequestTracker';
 import { SmartSuggestions } from '../components/SmartSuggestions';
+import { StatusUpdateModal } from '../components/StatusUpdateModal';
 import { TreeOfLifeSection } from '../components/TreeOfLifeSection';
 import { useLivePlatformSnapshot } from '../hooks/useBloodLinkData';
+import type { BloodRequestRecord } from '../types/bloodlink';
 
 export function HomePage() {
-  const { snapshot, loading, error, isBackendConfigured, lastCheckedAt, refetch } =
-    useLivePlatformSnapshot();
+  const { snapshot, loading, error, lastCheckedAt, refetch } = useLivePlatformSnapshot();
+  const [editingRequest, setEditingRequest] = useState<BloodRequestRecord | null>(null);
 
   return (
     <div>
       {/* 1. Balanced Red + Soft Ice Blue Editorial Hero */}
       <HeroSection />
 
-      {/* 2. Real-Data BloodLink Live Insights (Strictly DynamoDB) */}
+      {/* 2. Demo Insights Dashboard (localStorage-backed) */}
       <LiveInsights
         stats={snapshot.stats}
         loading={loading}
         error={error}
-        isBackendConfigured={isBackendConfigured}
         lastCheckedAt={lastCheckedAt}
         onRefresh={refetch}
       />
 
-      {/* 3. Clearly Labelled Illustrative Demo / Sample UI Bento Showcase */}
+      {/* 3. Clearly Labelled Sample UI Bento Showcase */}
       <BentoFeatureShowcase />
 
       {/* 4. Special Animated Tree of Life Section (Symbolic Visual Story) */}
       <TreeOfLifeSection />
 
-      {/* 5. Real-Data Analytics Charts (Blood Group Bar + Request Status Donut) */}
+      {/* 5. Analytics Charts (localStorage-backed Bar + Donut) */}
       <AnalyticsCharts
         bloodGroupCounts={snapshot.bloodGroupCounts}
         requestStatusCounts={snapshot.requestStatusCounts}
         loading={loading}
-        isBackendConfigured={isBackendConfigured}
       />
 
-      {/* 6. Real-Data Interactive Maps (Privacy-Preserving City/Area Granularity) */}
+      {/* 6. Interactive Maps (localStorage-backed City/Area Views) */}
       <section id="maps" className="bg-rosewash py-16 sm:py-24">
         <div className="container-app">
           <div className="max-w-2xl">
@@ -58,12 +59,12 @@ export function HomePage() {
               Interactive Geographic Views
             </span>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">
-              Real-data donor &amp;{' '}
-              <span className="font-serif font-medium italic text-crimson">request maps</span>
+              Donor &amp; request{' '}
+              <span className="font-serif font-medium italic text-crimson">location maps</span>
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-navy-muted sm:text-base">
-              Powered by Leaflet and OpenStreetMap—zero paid APIs, zero fabricated markers. Markers
-              appear automatically once real location records are saved in Amazon DynamoDB.
+              Powered by Leaflet and OpenStreetMap—zero paid APIs. Displays city-level sample and
+              user-added records from your browser&apos;s localStorage.
             </p>
           </div>
 
@@ -71,12 +72,10 @@ export function HomePage() {
             <DonorDistributionMap
               cityAggregates={snapshot.donorCityAggregates}
               loading={loading}
-              isBackendConfigured={isBackendConfigured}
             />
             <BloodRequestMap
               locationAggregates={snapshot.requestLocationAggregates}
               loading={loading}
-              isBackendConfigured={isBackendConfigured}
             />
           </div>
         </div>
@@ -85,24 +84,20 @@ export function HomePage() {
       {/* 7. Special Scroll-Triggered Donation Hope Box Animation */}
       <DonationBoxSection />
 
-      {/* 8. Rule-Based Smart Suggestions (Real Records Only) */}
-      <SmartSuggestions
-        donors={snapshot.donors}
-        requests={snapshot.requests}
-        isBackendConfigured={isBackendConfigured}
-      />
+      {/* 8. Rule-Based Smart Suggestions */}
+      <SmartSuggestions donors={snapshot.donors} requests={snapshot.requests} />
 
       {/* 9. Interactive 4-Step How It Works Journey */}
       <HowItWorks />
 
-      {/* 10. Community / Human Connection Section (4 New Realistic Photos) */}
+      {/* 10. Community / Human Connection Section */}
       <HumanStorySection />
 
       {/* 11. Interactive Blood Group Compatibility Guide */}
       <CompatibilityGuide />
 
-      {/* 12. Real-Data Emergency Request Tracker */}
-      <RequestTracker />
+      {/* 12. Emergency Request Tracker */}
+      <RequestTracker onUpdateStatus={(req) => setEditingRequest(req)} />
 
       {/* 13. Subtle Bottom CTA */}
       <section
@@ -132,9 +127,8 @@ export function HomePage() {
               <span className="font-serif font-medium italic text-rose-100">helpful network.</span>
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-rose-100/95 sm:text-base">
-              Register as a voluntary donor or submit a blood request with private contact storage.
-              Actual collection, testing, and transfusion remain strictly inside licensed medical
-              facilities.
+              Explore donor search, request tracking, maps, and analytics in Demo Mode—stored
+              locally in your browser and deployed via AWS Amplify Hosting.
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Link
@@ -156,6 +150,12 @@ export function HomePage() {
 
       {/* 14. Interactive FAQ Accordion */}
       <FaqSection />
+
+      <StatusUpdateModal
+        request={editingRequest}
+        onClose={() => setEditingRequest(null)}
+        onUpdated={refetch}
+      />
     </div>
   );
 }

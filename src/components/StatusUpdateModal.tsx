@@ -1,20 +1,57 @@
+import { useEffect, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Lock, ShieldCheck, X } from 'lucide-react';
-import type { BloodRequestRecord } from '../types/bloodlink';
-import { formatBloodGroup, REQUEST_STATUS_META } from '../utils/bloodGroups';
+import { RefreshCw, X } from 'lucide-react';
+import { updateBloodRequestStatus } from '../services/bloodlinkService';
+import type { BloodRequestRecord, RequestStatus } from '../types/bloodlink';
+import { formatBloodGroup, REQUEST_STATUS_STEPS } from '../utils/bloodGroups';
 
 interface StatusUpdateModalProps {
   request: BloodRequestRecord | null;
   onClose: () => void;
+  onUpdated?: (updated: BloodRequestRecord) => void;
 }
 
-/**
- * Displays backend-enforced authorization policy for BloodRequest status changes.
- * Arbitrary public updates/deletes and insecure client-side PIN checks were removed
- * from both the Amplify Data schema and the frontend.
- */
-export function StatusUpdateModal({ request, onClose }: StatusUpdateModalProps) {
+export function StatusUpdateModal({ request, onClose, onUpdated }: StatusUpdateModalProps) {
+  const [nextStatus, setNextStatus] = useState<RequestStatus>(request?.status ?? 'PENDING');
+  const [note, setNote] = useState('');
+  const [updatedBy, setUpdatedBy] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (request) {
+      setNextStatus(request.status);
+      setNote('');
+      setUpdatedBy('');
+      setError(null);
+    }
+  }, [request]);
+
   if (!request) return null;
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!request) return;
+    setError(null);
+    setSubmitting(true);
+
+    const res = await updateBloodRequestStatus({
+      id: request.id,
+      nextStatus,
+      note,
+      updatedByLabel: updatedBy || 'Local Demo Coordinator',
+    });
+
+    setSubmitting(false);
+
+    if (res.error || !res.data) {
+      setError(res.error ?? 'Failed to update status.');
+      return;
+    }
+
+    onUpdated?.(res.data);
+    onClose();
+  }
 
   return (
     <AnimatePresence>
@@ -22,7 +59,7 @@ export function StatusUpdateModal({ request, onClose }: StatusUpdateModalProps) 
         className="fixed inset-0 z-50 flex items-center justify-center p-4"
         role="dialog"
         aria-modal="true"
-        aria-label="Request status authorization details"
+        aria-label="Update blood request status"
       >
         <motion.div
           initial={{ opacity: 0 }}
@@ -43,10 +80,8 @@ export function StatusUpdateModal({ request, onClose }: StatusUpdateModalProps) 
               <p className="font-mono text-xs font-bold tracking-wider text-crimson">
                 {request.trackingCode} · {formatBloodGroup(request.bloodGroup)}
               </p>
-              <h3 className="mt-1 text-xl font-extrabold text-navy">Protected Status Updates</h3>
-              <p className="mt-0.5 text-xs text-navy-muted">
-                Current Status: <strong>{REQUEST_STATUS_META[request.status].label}</strong>
-              </p>
+              <h3 className="mt-1 text-xl font-extrabold text-navy">Update Request Status</h3>
+              <p className="mt-0.5 text-xs text-navy-muted">{request.hospitalName}</p>
             </div>
             <button
               type="button"
@@ -58,41 +93,78 @@ export function StatusUpdateModal({ request, onClose }: StatusUpdateModalProps) 
             </button>
           </div>
 
-          <div className="mt-5 space-y-4 text-sm leading-relaxed text-navy-muted">
-            <div className="flex items-start gap-3 rounded-2xl border border-crimson/15 bg-rosewash/70 p-4 text-navy">
-              <Lock className="mt-0.5 h-5 w-5 shrink-0 text-crimson" />
-              <p className="text-xs leading-relaxed">
-                <strong>Public edits are disabled at the backend layer.</strong> In{' '}
-                <code className="font-mono text-[11px]">amplify/data/resource.ts</code>,{' '}
-                <code className="font-mono text-[11px]">BloodRequest</code> allows{' '}
-                <code className="font-mono text-[11px]">create</code> and{' '}
-                <code className="font-mono text-[11px]">read</code> only for public API keys, and{' '}
-                <code className="font-mono text-[11px]">RequestStatusEvent</code> is{' '}
-                <code className="font-mono text-[11px]">read</code>-only.
-              </p>
+          <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+            {error && (
+              <div
+                role="alert"
+                className="rounded-xl border border-crimson/25 bg-rosewash px-3.5 py-2.5 text-xs font-medium text-crimson"
+              >
+                {error}
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="modal-next-status" className="label-field">
+                New Status *
+              </label>
+              <select
+                id="modal-next-status"
+                value={nextStatus}
+                onChange={(e) => setNextStatus(e.target.value as RequestStatus)}
+                className="input-field"
+              >
+                {REQUEST_STATUS_STEPS.map((step) => (
+                  <option key={step.status} value={step.status}>
+                    {step.label}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            <p className="text-xs leading-relaxed">
-              Because this MVP intentionally uses only <strong>AWS Amplify Gen 2</strong> and{' '}
-              <strong>Amazon DynamoDB</strong> (without Cognito or Lambda), client-side password/PIN
-              checks were removed so status transitions cannot be spoofed by arbitrary visitors.
+            <div>
+              <label htmlFor="modal-updated-by" className="label-field">
+                Updated By (Optional)
+              </label>
+              <input
+                id="modal-updated-by"
+                type="text"
+                value={updatedBy}
+                onChange={(e) => setUpdatedBy(e.target.value)}
+                placeholder="e.g. Demo Coordinator"
+                className="input-field"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="modal-note" className="label-field">
+                Timeline Note (Optional)
+              </label>
+              <textarea
+                id="modal-note"
+                rows={2}
+                maxLength={240}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="Brief update added to the Request Tracker timeline"
+                className="input-field resize-none"
+              />
+            </div>
+
+            <p className="rounded-xl bg-iceblue-soft px-3 py-2 text-[11px] font-medium text-navy">
+              Saved immediately in browser localStorage and reflected across charts, maps, and the
+              Request Tracker.
             </p>
 
-            <div className="flex items-start gap-2.5 rounded-2xl bg-cream p-3.5 text-xs text-navy-muted">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
-              <span>
-                Authorized coordinators can update <code className="font-mono">status</code> and
-                append timeline records via AWS IAM in the DynamoDB Console until authenticated
-                self-service login is approved.
-              </span>
+            <div className="flex items-center justify-end gap-2.5 pt-1">
+              <button type="button" onClick={onClose} className="btn-secondary px-4 py-2.5">
+                Cancel
+              </button>
+              <button type="submit" disabled={submitting} className="btn-primary px-5 py-2.5">
+                <RefreshCw className={`h-4 w-4 ${submitting ? 'animate-spin' : ''}`} />
+                <span>{submitting ? 'Saving…' : 'Save Status'}</span>
+              </button>
             </div>
-          </div>
-
-          <div className="mt-6 flex justify-end">
-            <button type="button" onClick={onClose} className="btn-navy px-5 py-2.5">
-              Close
-            </button>
-          </div>
+          </form>
         </motion.div>
       </div>
     </AnimatePresence>

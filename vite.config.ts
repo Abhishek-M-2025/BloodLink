@@ -17,7 +17,6 @@ export default defineConfig({
           motion: ['framer-motion', 'lucide-react'],
           charts: ['recharts'],
           map: ['leaflet'],
-          amplify: ['aws-amplify'],
         },
       },
     },
